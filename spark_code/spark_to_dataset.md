@@ -32,3 +32,28 @@ for name, (df,keys) in dataframes.items():
     total = df.count()
     distinct = df.select(*keys).distinct().count()
     print(f"{name.upper()}: total = {total}, distinct = {distinct}, duplicates = {total - distinct}")
+
+# check missing number
+def safe_missing_report(df):
+        """
+    Missing = NULL + trimmed empty string ("") + NaN (only for numeric columns)
+    Returns a Spark DF with columns: ["column", "missing_count", "missing_ratio"]
+    """
+    total = df.count()
+    rows = []
+
+    for field in df.schema.fields:
+        c = field.name
+        dt = field.dataType
+
+        # NULL and empty string checks for all columns
+        is_null = F.col(c).isNull()
+        is_empty = (F.trim(F.col(c).cast("string")) == "")
+
+        # NaN check only for float/double types
+        if isinstance(dt, (DoubleType, FloatType)):
+            is_nan = F.isnan(F.col(c))
+
+        else:
+            # No NaN concept for Integer/Long/Short/Decimal/String
+            is_nan = F.lit(False)
