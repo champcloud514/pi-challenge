@@ -1,0 +1,19 @@
+# Import the pyspark.sql.types library
+from pyspark.sql.types import *
+
+# Define a new schema using the StructType method
+people_schema = StructType([
+  # Define a StructField for each field
+  StructField('name', StringType(), False),
+  StructField('age', IntegerType(), False),
+  StructField('city', StringType(), False)
+])
+
+# Load the CSV file
+aa_dfw_df = spark.read.format('csv').options(Header=True).load('AA_DFW_2018.csv.gz')
+
+# Add the airport column using the F.lower() method
+aa_dfw_df = aa_dfw_df.withColumn('airport', F.lower(aa_dfw_df['Destination Airport']))
+
+# Show the DataFrame
+aa_dfw_df.show()
